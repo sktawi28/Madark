@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Madark | مدارك</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Tajawal for Arabic) -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Config for Font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#0ea5e9',
+                        secondary: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* أنماط خاصة للطباعة (تصدير PDF) */
+        @media print {
+            body { background-color: white !important; }
+            .no-print { display: none !important; }
+            .print-full { width: 100% !important; max-width: 100% !important; }
+            .shadow-lg { box-shadow: none !important; border: 1px solid #e5e7eb; }
+        }
+        
+        /* تأثيرات انتقال ناعمة */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- شريط التنقل -->
+    <nav class="bg-secondary text-white py-4 shadow-md no-print">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-briefcase text-2xl text-primary"></i>
+                <h1 class="text-2xl font-bold">مدارك</h1>
+            </div>
+            <div class="text-sm text-slate-300">
+                حاسبة الخبرة الذكية المتقدمة
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 max-w-7xl">
+        <div class="flex flex-col lg:flex-row gap-8">
+            
+            <!-- العمود الأيمن: إدخال البيانات -->
+            <div class="w-full lg:w-1/3 no-print">
+                <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-8 border border-slate-100">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2 text-secondary">
+                        <i class="fas fa-plus-circle text-primary"></i> إضافة خبرة جديدة
+                    </h2>
+                    
+                    <form id="experienceForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">المسمى الوظيفي <span class="text-red-500">*</span></label>
+                            <input type="text" id="jobTitle" required placeholder="مثال: مدير تسويق" 
+                                class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">جهة العمل <span class="text-red-500">*</span></label>
+                            <input type="text" id="company" required placeholder="اسم الشركة أو المؤسسة" 
+                                class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">تصنيف الخبرة</label>
+                            <select id="category" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                                <option value="قطاع خاص">قطاع خاص</option>
+                                <option value="قطاع حكومي">قطاع حكومي</option>
+                                <option value="عمل حر">عمل حر</option>
+                                <option value="تدريب">تدريب / تعاون</option>
+                                <option value="تطوع">عمل تطوعي</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 mb-1">تاريخ البداية <span class="text-red-500">*</span></label>
+                                <input type="date" id="startDate" required 
+                                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 mb-1">تاريخ النهاية</label>
+                                <input type="date" id="endDate" 
+                                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition text-sm">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center mt-2">
+                            <input type="checkbox" id="isCurrent" class="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary cursor-pointer">
+                            <label for="isCurrent" class="mr-2 text-sm font-medium text-slate-700 cursor-pointer">ما زلت أعمل هنا</label>
+                        </div>
+
+                        <button type="submit" class="w-full bg-primary hover:bg-sky-600 text-white font-bold py-3 px-4 rounded-lg transition duration-200 mt-6 flex justify-center items-center gap-2">
+                            <i class="fas fa-save"></i> إضافة إلى السجل
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- العمود الأيسر: عرض النتائج -->
+            <div class="w-full lg:w-2/3 print-full">
+                
+                <!-- لوحة الملخص (Dashboard) -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 border border-slate-100 relative overflow-hidden">
+                    <!-- Background Pattern -->
+                    <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-blue-50 opacity-50 z-0"></div>
+                    
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-start mb-6 border-b pb-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-secondary">إجمالي الخبرة العملية</h2>
+                                <p class="text-slate-500 text-sm mt-1">يتم حساب المجموع تلقائياً مع استبعاد الفترات المتداخلة بدقة.</p>
+                            </div>
+                            
+                            <!-- أزرار التصدير -->
+                            <div class="flex gap-2 no-print">
+                                <button onclick="copyToClipboard()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition" title="نسخ كنص">
+                                    <i class="far fa-copy"></i>
+                                </button>
+                                <button onclick="window.print()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition" title="تصدير كـ PDF">
+                                    <i class="fas fa-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- نتيجة الحساب الإجمالية -->
+                        <div class="grid grid-cols-3 gap-4 text-center mb-8">
+                            <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                                <span class="block text-4xl font-bold text-primary mb-1" id="totalYears">0</span>
+                                <span class="text-sm font-medium text-slate-600">سنوات</span>
+                            </div>
+                            <div class="bg-sky-50 rounded-xl p-4 border border-sky-100">
+                                <span class="block text-4xl font-bold text-sky-600 mb-1" id="totalMonths">0</span>
+                                <span class="text-sm font-medium text-slate-600">أشهر</span>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                                <span class="block text-4xl font-bold text-slate-600 mb-1" id="totalDays">0</span>
+                                <span class="text-sm font-medium text-slate-600">أيام</span>
+                            </div>
+                        </div>
+
+                        <div class="text-center font-bold text-lg text-secondary mb-6 p-3 bg-slate-50 rounded-lg border border-dashed border-slate-300" id="totalTextStr">
+                            لم تقم بإضافة أي خبرات بعد.
+                        </div>
+
+                        <!-- مؤشر قوة الخبرة -->
+                        <div class="mt-6">
+                            <div class="flex justify-between items-end mb-2">
+                                <div>
+                                    <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                                        <i class="fas fa-chart-line text-emerald-500"></i> مؤشر قوة السيرة
+                                    </h3>
+                                    <p class="text-xs text-slate-500" id="diversityLabel">يعتمد على سنوات الخبرة وتنوع القطاعات</p>
+                                </div>
+                                <span class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm font-bold" id="levelBadge">مبتدئ</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="bg-gray-400 h-3 rounded-full transition-all duration-1000 ease-out" id="powerBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قائمة الخبرات المدخلة -->
+                <div>
+                    <h3 class="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
+                        <i class="fas fa-list"></i> السجل المهني التفصيلي
+                    </h3>
+                    <div id="experiencesList" class="space-y-4">
+                        <!-- العناصر ستضاف هنا عبر جافاسكريبت -->
+                        <div class="text-center text-slate-400 py-8 no-print border-2 border-dashed border-slate-200 rounded-xl">
+                            <i class="fas fa-inbox text-4xl mb-3"></i>
+                            <p>أدخل بيانات وظيفتك الأولى من القائمة الجانبية للبدء.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- صندوق رسائل (Toast) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-lg shadow-xl transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-3">
+        <i class="fas fa-check-circle text-emerald-400"></i>
+        <span id="toastMessage">تمت العملية بنجاح</span>
+    </div>
+
+    <script>
+        // مصفوفة لتخزين الخبرات
+        let experiences = [];
+
+        // العناصر المرجعية من الـ DOM
+        const form = document.getElementById('experienceForm');
+        const isCurrentCheckbox = document.getElementById('isCurrent');
+        const endDateInput = document.getElementById('endDate');
+        const experiencesList = document.getElementById('experiencesList');
+
+        // إدارة حالة الـ Checkbox (مستمر في العمل)
+        isCurrentCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                endDateInput.value = '';
+                endDateInput.disabled = true;
+                endDateInput.classList.add('bg-slate-100', 'cursor-not-allowed');
+            } else {
+                endDateInput.disabled = false;
+                endDateInput.classList.remove('bg-slate-100', 'cursor-not-allowed');
+            }
+        });
+
+        // تقديم النموذج وإضافة الخبرة
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('jobTitle').value.trim();
+            const company = document.getElementById('company').value.trim();
+            const category = document.getElementById('category').value;
+            const startDate = document.getElementById('startDate').value;
+            const isCurrent = isCurrentCheckbox.checked;
+            const endDate = isCurrent ? null : document.getElementById('endDate').value;
+
+            // التحقق من التواريخ
+            if (!isCurrent && endDate && new Date(startDate) > new Date(endDate)) {
+                showToast("تاريخ النهاية يجب أن يكون بعد تاريخ البداية!", "error");
+                return;
+            }
+
+            if (new Date(startDate) > new Date()) {
+                showToast("تاريخ البداية لا يمكن أن يكون في المستقبل!", "error");
+                return;
+            }
+
+            const newExperience = {
+                id: Date.now().toString(),
+                title,
+                company,
+                category,
+                startDate,
+                endDate,
+                isCurrent
+            };
+
+            experiences.push(newExperience);
+            
+            // إعادة تعيين النموذج
+            form.reset();
+            isCurrentCheckbox.dispatchEvent(new Event('change')); // لتفعيل/إلغاء تفعيل حقل تاريخ النهاية
+            
+            updateUI();
+            showToast("تمت إضافة الخبرة بنجاح", "success");
+        });
+
+        // دالة لعرض الإشعارات
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            const icon = toast.querySelector('i');
+            document.getElementById('toastMessage').textContent = message;
+            
+            if(type === 'error') {
+                icon.className = 'fas fa-exclamation-circle text-red-400';
+            } else {
+                icon.className = 'fas fa-check-circle text-emerald-400';
+            }
+
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 3000);
+        }
+
+        // حساب المدة الفردية لتجربة واحدة
+        function calculateIndividualDuration(startDate, endDate) {
+            const start = new Date(startDate);
+            const end = endDate ? new Date(endDate) : new Date();
+
+            let years = end.getFullYear() - start.getFullYear();
+            let months = end.getMonth() - start.getMonth();
+            let days = end.getDate() - start.getDate();
+
+            if (days < 0) {
+                months--;
+                // الحصول على عدد أيام الشهر السابق
+                const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+                days += prevMonth;
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            return { years, months, days };
+        }
+
+        // تنسيق النص للعرض (سنوات، أشهر، أيام)
+        function formatDurationText(y, m, d) {
+            let parts = [];
+            
+            if (y > 0) {
+                if (y === 1) parts.push("سنة واحدة");
+                else if (y === 2) parts.push("سنتان");
+                else if (y >= 3 && y <= 10) parts.push(`${y} سنوات`);
+                else parts.push(`${y} سنة`);
+            }
+            
+            if (m > 0) {
+                if (m === 1) parts.push("شهر واحد");
+                else if (m === 2) parts.push("شهران");
+                else if (m >= 3 && m <= 10) parts.push(`${m} أشهر`);
+                else parts.push(`${m} شهراً`);
+            }
+            
+            if (d > 0) {
+                if (d === 1) parts.push("يوم واحد");
+                else if (d === 2) parts.push("يومان");
+                else if (d >= 3 && d <= 10) parts.push(`${d} أيام`);
+                else parts.push(`${d} يوماً`);
+            }
+            
+            if (parts.length === 0) return "أقل من يوم";
+            
+            if (parts.length === 1) return parts[0];
+            if (parts.length === 2) return `${parts[0]} و ${parts[1]}`;
+            return `${parts[0]}، ${parts[1]}، و ${parts[2]}`;
+        }
+
+        // الخوارزمية الأساسية: دمج الفترات المتداخلة وحساب إجمالي الخبرة
+        function calculateTotalExperience() {
+            if (experiences.length === 0) return { years: 0, months: 0, days: 0, totalDaysCount: 0 };
+
+            // تحويل التواريخ إلى طوابع زمنية (Timestamps)
+            let intervals = experiences.map(exp => {
+                const start = new Date(exp.startDate);
+                const end = exp.isCurrent ? new Date() : new Date(exp.endDate);
+                // تعيين الوقت لمنتصف الليل لتجنب مشاكل التوقيت
+                start.setHours(0,0,0,0);
+                end.setHours(23,59,59,999);
+                return { start: start.getTime(), end: end.getTime() };
+            });
+
+            // ترتيب الفترات بناءً على تاريخ البداية
+            intervals.sort((a, b) => a.start - b.start);
+
+            // دمج الفترات المتداخلة
+            let merged = [intervals[0]];
+            for (let i = 1; i < intervals.length; i++) {
+                let current = intervals[i];
+                let lastMerged = merged[merged.length - 1];
+
+                if (current.start <= lastMerged.end + 86400000) { 
+                    // إذا كان متداخلاً أو متصلاً مباشرة (فرق يوم)، ادمجهم
+                    lastMerged.end = Math.max(lastMerged.end, current.end);
+                } else {
+                    merged.push(current);
+                }
+            }
+
+            // حساب إجمالي الأيام من الفترات المدمجة
+            let totalMilliseconds = merged.reduce((sum, interval) => sum + (interval.end - interval.start), 0);
+            
+            // تحويل الميلي ثانية إلى أيام (تقريباً)
+            let totalDaysCount = Math.floor(totalMilliseconds / (1000 * 60 * 60 * 24));
+
+            // تحويل إجمالي الأيام إلى سنوات، أشهر، أيام 
+            // نستخدم المعدل الدقيق للسنة (365.2425) والشهر التقريبي (30.436875)
+            let years = Math.floor(totalDaysCount / 365.2425);
+            let remainingDays = totalDaysCount % 365.2425;
+            
+            let months = Math.floor(remainingDays / 30.436875);
+            let days = Math.floor(remainingDays % 30.436875);
+
+            return { years, months, days, totalDaysCount };
+        }
+
+        // تحديث مؤشر قوة الخبرة
+        function updatePowerIndicator(totalDays, categories) {
+            const bar = document.getElementById('powerBar');
+            const badge = document.getElementById('levelBadge');
+            const divLabel = document.getElementById('diversityLabel');
+            
+            const years = totalDays / 365.25;
+            let level = "";
+            let colorClass = "";
+            let width = 0;
+
+            if (experiences.length === 0) {
+                level = "لا توجد خبرات";
+                colorClass = "bg-gray-400";
+                width = 0;
+            } else if (years >= 12) {
+                level = "خبير قيادي";
+                colorClass = "bg-purple-600";
+                width = 100;
+            } else if (years >= 7) {
+                level = "متقدم (Senior)";
+                colorClass = "bg-emerald-500";
+                width = 80;
+            } else if (years >= 3) {
+                level = "متوسط (Mid-Level)";
+                colorClass = "bg-primary";
+                width = 50;
+            } else if (years >= 1) {
+                level = "مبتدئ متقدم (Junior)";
+                colorClass = "bg-teal-400";
+                width = 25;
+            } else {
+                level = "حديث التخرج";
+                colorClass = "bg-slate-400";
+                width = 10;
+            }
+
+            // التأثير الإيجابي لتنوع القطاعات
+            const uniqueCategories = new Set(categories).size;
+            if (uniqueCategories > 1 && years > 0) {
+                level += " 🌟"; // علامة لخبرة متنوعة
+                divLabel.textContent = `تم إضافة تقييم إيجابي لتنوع خبراتك في ${uniqueCategories} قطاعات مختلفة.`;
+            } else {
+                divLabel.textContent = "يعتمد على سنوات الخبرة وتنوع القطاعات.";
+            }
+
+            // تحديث واجهة المستخدم
+            bar.className = `h-3 rounded-full transition-all duration-1000 ease-out ${colorClass}`;
+            bar.style.width = `${width}%`;
+            
+            badge.textContent = level;
+            badge.className = `px-3 py-1 text-white rounded-full text-xs font-bold ${colorClass}`;
+        }
+
+        // حذف خبرة
+        function deleteExperience(id) {
+            if(confirm("هل أنت متأكد من حذف هذه الخبرة؟")) {
+                experiences = experiences.filter(exp => exp.id !== id);
+                updateUI();
+                showToast("تم الحذف بنجاح", "success");
+            }
+        }
+
+        // تحديث واجهة المستخدم بالكامل
+        function updateUI() {
+            // 1. تحديث القائمة التفصيلية
+            experiencesList.innerHTML = '';
+            
+            if (experiences.length === 0) {
+                experiencesList.innerHTML = `
+                    <div class="text-center text-slate-400 py-8 no-print border-2 border-dashed border-slate-200 rounded-xl">
+                        <i class="fas fa-inbox text-4xl mb-3"></i>
+                        <p>أدخل بيانات وظيفتك الأولى من القائمة الجانبية للبدء.</p>
+                    </div>`;
+            } else {
+                // ترتيب الخبرات من الأحدث للأقدم بناءً على تاريخ البداية
+                const sortedExps = [...experiences].sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+
+                sortedExps.forEach(exp => {
+                    const duration = calculateIndividualDuration(exp.startDate, exp.endDate);
+                    const durationStr = formatDurationText(duration.years, duration.months, duration.days);
+                    
+                    const startFmt = new Date(exp.startDate).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long' });
+                    const endFmt = exp.isCurrent ? 'الآن' : new Date(exp.endDate).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long' });
+                    
+                    // اختيار لون الأيقونة حسب التصنيف
+                    let catIcon = "fa-briefcase text-slate-500";
+                    if(exp.category.includes('حكومي')) catIcon = "fa-building-columns text-emerald-600";
+                    if(exp.category.includes('خاص')) catIcon = "fa-building text-blue-600";
+                    if(exp.category.includes('حر')) catIcon = "fa-laptop-house text-purple-600";
+                    if(exp.category.includes('تطوع')) catIcon = "fa-hand-holding-heart text-rose-500";
+                    if(exp.category.includes('تدريب')) catIcon = "fa-user-graduate text-orange-500";
+
+                    const cardHtml = `
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition fade-in relative">
+                            <div class="flex justify-between items-start">
+                                <div class="flex gap-4">
+                                    <div class="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shrink-0">
+                                        <i class="fas ${catIcon} text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-secondary">${exp.title}</h4>
+                                        <p class="text-slate-600 font-medium">${exp.company}</p>
+                                        <div class="flex flex-wrap items-center gap-3 mt-2 text-sm text-slate-500">
+                                            <span class="flex items-center gap-1"><i class="far fa-calendar-alt"></i> ${startFmt} - ${endFmt}</span>
+                                            <span class="px-2 py-0.5 bg-slate-100 rounded text-xs border border-slate-200">${exp.category}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-left no-print">
+                                    <button onclick="deleteExperience('${exp.id}')" class="text-slate-400 hover:text-red-500 transition p-2" title="حذف">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
+                                <span class="text-sm font-bold text-slate-700">مدة الخبرة:</span>
+                                <span class="text-sm font-bold text-primary bg-blue-50 px-3 py-1 rounded-full">${durationStr}</span>
+                            </div>
+                        </div>
+                    `;
+                    experiencesList.insertAdjacentHTML('beforeend', cardHtml);
+                });
+            }
+
+            // 2. تحديث لوحة الملخص
+            const total = calculateTotalExperience();
+            
+            // تأثير عداد للارقام
+            animateValue("totalYears", parseInt(document.getElementById("totalYears").innerText) || 0, total.years, 500);
+            animateValue("totalMonths", parseInt(document.getElementById("totalMonths").innerText) || 0, total.months, 500);
+            animateValue("totalDays", parseInt(document.getElementById("totalDays").innerText) || 0, total.days, 500);
+
+            const totalTextElem = document.getElementById('totalTextStr');
+            if (total.years === 0 && total.months === 0 && total.days === 0) {
+                totalTextElem.textContent = "لم تقم بإضافة أي خبرات بعد.";
+            } else {
+                totalTextElem.innerHTML = `إجمالي خبراتك الصافية هو: <span class="text-primary">${formatDurationText(total.years, total.months, total.days)}</span>`;
+            }
+
+            // 3. تحديث مؤشر القوة
+            const categories = experiences.map(e => e.category);
+            updatePowerIndicator(total.totalDaysCount, categories);
+        }
+
+        // تأثير حركي للأرقام
+        function animateValue(id, start, end, duration) {
+            if (start === end) return;
+            let range = end - start;
+            let current = start;
+            let increment = end > start ? 1 : -1;
+            let stepTime = Math.abs(Math.floor(duration / range));
+            let obj = document.getElementById(id);
+            let timer = setInterval(function() {
+                current += increment;
+                obj.innerHTML = current;
+                if (current == end) {
+                    clearInterval(timer);
+                }
+            }, stepTime);
+        }
+
+        // نسخ التقرير كنص
+        function copyToClipboard() {
+            if (experiences.length === 0) {
+                showToast("لا يوجد بيانات لنسخها", "error");
+                return;
+            }
+
+            const total = calculateTotalExperience();
+            let text = "📄 التقرير المهني الشامل\n";
+            text += "=========================\n\n";
+            text += `🔹 إجمالي الخبرة المدمجة: ${formatDurationText(total.years, total.months, total.days)}\n`;
+            text += `🔹 مستوى التقييم: ${document.getElementById('levelBadge').innerText}\n\n`;
+            text += "تفاصيل السجل المهني:\n";
+            text += "--------------------\n";
+
+            // الترتيب الأحدث أولاً
+            const sortedExps = [...experiences].sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+
+            sortedExps.forEach((exp, index) => {
+                const duration = calculateIndividualDuration(exp.startDate, exp.endDate);
+                const startFmt = new Date(exp.startDate).toLocaleDateString('ar-EG', { year: 'numeric', month: 'numeric' });
+                const endFmt = exp.isCurrent ? 'الآن' : new Date(exp.endDate).toLocaleDateString('ar-EG', { year: 'numeric', month: 'numeric' });
+                
+                text += `${index + 1}. ${exp.title} | ${exp.company}\n`;
+                text += `   المدة: ${startFmt} إلى ${endFmt} (${formatDurationText(duration.years, duration.months, duration.days)})\n`;
+                text += `   القطاع: ${exp.category}\n\n`;
+            });
+
+            // إنشاء عنصر textarea مؤقت للنسخ
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            showToast("تم نسخ التقرير كنص جاهز للسيرة الذاتية", "success");
+        }
+
+        // التهيئة الأولية
+        updateUI();
+
+    </script>
+</body>
+</html>
